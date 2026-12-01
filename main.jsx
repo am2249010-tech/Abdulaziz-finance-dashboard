@@ -1,181 +1,82 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { createClient } from "@supabase/supabase-js";
-import "./style.css";
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createClient } from '@supabase/supabase-js';
+import './style.css';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const db = SUPABASE_URL && KEY ? createClient(SUPABASE_URL, KEY) : null;
+const TYPES = ['Income','Other Income','Expense','Other Expense','Transfer','Refund','Adjustment'];
+const DEFAULTS = {'Other Income':['Other income'], 'Other Expense':['For Family','For Agr.','For Charity','For Benzene','For Fertilizer']};
+const METHODS = ['Cash','Bank','Mobile Money','Other'];
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const money = n => new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n||0));
 
-const TYPES = ["Income", "Other Income", "Expense", "Other Expense", "Transfer", "Refund", "Adjustment"];
-const EXPENSE_CATEGORIES = ["For Family", "For Agr.", "For Charity", "For Benzene", "For Fertilizer"];
-const METHODS = ["Cash", "Bank", "Mobile Money", "Other"];
-const money = n => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(n || 0));
+function App(){
+ const [session,setSession]=useState(null),[ready,setReady]=useState(false),[authMode,setAuthMode]=useState('signin'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false);
+ const [rows,setRows]=useState([]),[cats,setCats]=useState(DEFAULTS),[page,setPage]=useState('Dashboard'),[dark,setDark]=useState(localStorage.getItem('afd_theme')!=='light'),[language,setLanguage]=useState(localStorage.getItem('afd_lang')||'English');
+ const [notice,setNotice]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(false),[editing,setEditing]=useState(null),[newCat,setNewCat]=useState('');
+ const [form,setForm]=useState({type:'Income',subcategory:'',amount:'',method:'Cash',date:today(),note:''});
+ const [filter,setFilter]=useState('month');
+ const [currency,setCurrency]=useState(localStorage.getItem('afd_currency')||'ETB');
+ const [profileName,setProfileName]=useState(session?.user?.user_metadata?.full_name||'');
+ const [reportMonth,setReportMonth]=useState(today().slice(0,7));
+ const [reportYear,setReportYear]=useState(today().slice(0,4));
+ const [period,setPeriod]=useState('month');
+ const [customFrom,setCustomFrom]=useState(today().slice(0,8)+'01');
+ const [customTo,setCustomTo]=useState(today());
+ const [catType,setCatType]=useState('Other Income');
 
-const words = {
-  en: {
-    title:"Finance Dashboard", subtitle:"Manage your money clearly and simply.", dashboard:"Dashboard", transactions:"Transactions",
-    reports:"Reports", settings:"Settings", income:"Total income", expense:"Total expenses", balance:"Balance",
-    add:"Add transaction", type:"Type", category:"Expense category", choose:"Choose category", amount:"Amount (ETB)",
-    method:"Payment method", date:"Date", note:"Note", save:"Save transaction", recent:"Recent transactions",
-    history:"Transaction history", noRows:"No transactions yet.", delete:"Delete", confirm:"Delete this transaction?",
-    net:"Net balance", transfer:"Transfers", adjustment:"Adjustments", language:"Language", theme:"Theme",
-    light:"Light", dark:"Dark", account:"Cloud account", email:"Email", password:"Password",
-    signIn:"Sign in", signUp:"Create account", signOut:"Sign out", cloudReady:"Cloud sync connected",
-    cloudMissing:"Connect Supabase to enable secure cloud sync across your devices.",
-    loginHint:"Sign in with the same account on every phone or computer to see the same transactions.",
-    saved:"Transaction saved and synced.", deleted:"Transaction deleted.", setup:"Supabase is not configured yet.",
-    all:"All", filter:"Filter", export:"Export CSV", import:"Import CSV", settingsNote:"Your language and theme preferences are saved on this device.",
-    authError:"Could not sign in. Check your email and password.", needAuth:"Please sign in to manage cloud transactions.",
-    otherIncome:"Other Income", otherExpense:"Other Expense"
-  },
-  om: {
-    title:"Daashboordii Faayinaansii", subtitle:"Maallaqa kee salphaatti bulchi.", dashboard:"Daashboordii", transactions:"Daldala",
-    reports:"Gabaasa", settings:"Qindaa'ina", income:"Galii waliigalaa", expense:"Baasi waliigalaa", balance:"Haftee",
-    add:"Daldala galchi", type:"Gosa", category:"Ramaddii baasii", choose:"Ramaddii filadhu", amount:"Hamma (ETB)",
-    method:"Mala kaffaltii", date:"Guyyaa", note:"Yaadannoo", save:"Daldala kuusi", recent:"Daldala dhiyoo",
-    history:"Seenaa daldalaa", noRows:"Ammaaf daldalli hin jiru.", delete:"Haqi", confirm:"Daldala kana haqtaa?",
-    net:"Haftee qulqulluu", transfer:"Maallaqa dabarfame", adjustment:"Sirreeffama", language:"Afaan", theme:"Bifa",
-    light:"Ifaa", dark:"Dukkana", account:"Herrega cloud", email:"Imeelii", password:"Jecha iccitii",
-    signIn:"Seeni", signUp:"Herrega bani", signOut:"Ba'i", cloudReady:"Cloud waliin walqabateera",
-    cloudMissing:"Daldala meeshaalee hunda irratti wal-simsiisuuf Supabase walqabsiisi.",
-    loginHint:"Bilbila ykn kompiitara hunda irratti herrega tokkoon seeni; daldalli kee ni mul'ata.",
-    saved:"Daldalli kuufamee wal-simsiifameera.", deleted:"Daldalli haqameera.", setup:"Supabase amma hin qindaa'in.",
-    all:"Hunda", filter:"Calali", export:"CSV buusi", import:"CSV galchi", settingsNote:"Afaanii fi bifa filatame meeshaa kana irratti kuufama.",
-    authError:"Seenuun hin danda'amne. Imeelii fi jecha iccitii mirkaneessi.", needAuth:"Daldala bulchuuf maaloo seeni.",
-    otherIncome:"Galii biroo", otherExpense:"Baasi biroo"
-  }
-};
-
-function App() {
-  const [lang, setLang] = useState(localStorage.getItem("afd_lang") || "om");
-  const [theme, setTheme] = useState(localStorage.getItem("afd_theme") || "dark");
-  const [page, setPage] = useState("dashboard");
-  const [user, setUser] = useState(null);
-  const [rows, setRows] = useState([]);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [authMode, setAuthMode] = useState("signin");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [filter, setFilter] = useState("All");
-  const [form, setForm] = useState({ type:"Income", subcategory:"", amount:"", method:"Cash", date:new Date().toISOString().slice(0,10), note:"" });
-  const t = words[lang];
-
-  useEffect(() => {
-    localStorage.setItem("afd_lang", lang);
-    localStorage.setItem("afd_theme", theme);
-  }, [lang, theme]);
-
-  useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
-    return () => listener.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (user && supabase) loadRows();
-    else setRows([]);
-  }, [user]);
-
-  async function loadRows() {
-    const { data, error } = await supabase.from("transactions").select("*").order("date", { ascending:false }).order("created_at", { ascending:false });
-    if (error) setMessage(error.message);
-    else setRows(data || []);
-  }
-
-  async function authenticate(e) {
-    e.preventDefault(); setBusy(true); setMessage("");
-    const result = authMode === "signin"
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password });
-    setBusy(false);
-    if (result.error) setMessage(result.error.message || t.authError);
-    else if (authMode === "signup" && !result.data.session) setMessage("Check your email to confirm your account.");
-  }
-
-  async function addTransaction(e) {
-    e.preventDefault();
-    if (!user) return setMessage(t.needAuth);
-    if (!form.amount || Number(form.amount) <= 0) return;
-    setBusy(true);
-    const payload = { user_id:user.id, type:form.type, subcategory:form.subcategory || null, amount:Number(form.amount), method:form.method, date:form.date, note:form.note || null };
-    const { data, error } = await supabase.from("transactions").insert(payload).select().single();
-    setBusy(false);
-    if (error) setMessage(error.message);
-    else { setRows(old => [data, ...old]); setForm(f => ({ ...f, amount:"", note:"", subcategory:"" })); setMessage(t.saved); }
-  }
-
-  async function deleteTransaction(id) {
-    if (!confirm(t.confirm)) return;
-    const { error } = await supabase.from("transactions").delete().eq("id", id);
-    if (error) setMessage(error.message);
-    else { setRows(old => old.filter(r => r.id !== id)); setMessage(t.deleted); }
-  }
-
-  async function signOut() { await supabase.auth.signOut(); setRows([]); }
-  const totals = useMemo(() => rows.reduce((a,r) => {
-    const n = Number(r.amount);
-    if (["Income","Other Income","Refund"].includes(r.type)) a.income += n;
-    else if (["Expense","Other Expense"].includes(r.type)) a.expense += n;
-    else if (r.type === "Transfer") a.transfer += n;
-    else a.adjustment += n;
-    return a;
-  }, { income:0, expense:0, transfer:0, adjustment:0 }), [rows]);
-
-  const visibleRows = filter === "All" ? rows : rows.filter(r => r.type === filter);
-  function exportCSV() {
-    const cols = ["date","type","subcategory","amount","method","note"];
-    const csv = [cols.join(","), ...rows.map(r => cols.map(k => `"${String(r[k] ?? "").replaceAll('"','""')}"`).join(","))].join("\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "abdulaziz-transactions.csv"; a.click(); URL.revokeObjectURL(a.href);
-  }
-
-  return <main className={`app ${theme}`}>
-    <header className="topbar"><div><div className="eyebrow">ABDULAZIZ OFFICIAL</div><h1>{t.title}</h1><p>{t.subtitle}</p></div>
-      <div className="header-actions"><button onClick={() => setLang(lang === "om" ? "en" : "om")}>{lang === "om" ? "English" : "Afaan Oromoo"}</button><button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? t.light : t.dark}</button></div>
-    </header>
-    <nav className="nav">{["dashboard","transactions","reports","settings"].map(p => <button key={p} className={page===p?"selected":""} onClick={() => setPage(p)}>{t[p]}</button>)}</nav>
-
-    {!supabase ? <section className="panel setup"><h2>{t.setup}</h2><p>{t.cloudMissing}</p><p>Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in Vercel Environment Variables, then redeploy.</p></section> :
-      !user ? <section className="panel auth"><h2>{t.account}</h2><p>{t.loginHint}</p><form onSubmit={authenticate}>
-        <label>{t.email}<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
-        <label>{t.password}<input type="password" minLength="6" required value={password} onChange={e=>setPassword(e.target.value)} /></label>
-        <button className="primary" disabled={busy}>{busy ? "..." : authMode==="signin" ? t.signIn : t.signUp}</button>
-      </form><button className="link-btn" onClick={()=>setAuthMode(authMode==="signin"?"signup":"signin")}>{authMode==="signin"?t.signUp:t.signIn}</button></section> :
-      <>
-        <div className="account-strip"><span><i className="online-dot"></i>{t.cloudReady} · {user.email}</span><button onClick={signOut}>{t.signOut}</button></div>
-        {page === "dashboard" && <>
-          <section className="stats">
-            <article><span>{t.income}</span><b>ETB {money(totals.income)}</b></article>
-            <article><span>{t.expense}</span><b>ETB {money(totals.expense)}</b></article>
-            <article><span>{t.balance}</span><b>ETB {money(totals.income-totals.expense)}</b></article>
-          </section>
-          <section className="panel"><h2>{t.add}</h2><form onSubmit={addTransaction} className="entry-form">
-            <label>{t.type}<select value={form.type} onChange={e=>setForm({...form,type:e.target.value,subcategory:""})}>{TYPES.map(x=><option key={x}>{x}</option>)}</select></label>
-            {form.type === "Other Expense" && <label>{t.category}<select required value={form.subcategory} onChange={e=>setForm({...form,subcategory:e.target.value})}><option value="">{t.choose}</option>{EXPENSE_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></label>}
-            <label>{t.amount}<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></label>
-            <label>{t.method}<select value={form.method} onChange={e=>setForm({...form,method:e.target.value})}>{METHODS.map(x=><option key={x}>{x}</option>)}</select></label>
-            <label>{t.date}<input type="date" required value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></label>
-            <label>{t.note}<input value={form.note} onChange={e=>setForm({...form,note:e.target.value})}/></label>
-            <button className="primary" disabled={busy}>{busy?"...":t.save}</button>
-          </form></section>
-          <section className="panel"><div className="panel-heading"><h2>{t.recent}</h2><button onClick={()=>setPage("transactions")}>{t.history}</button></div><TransactionTable rows={rows.slice(0,6)} onDelete={deleteTransaction} t={t}/></section>
-        </>}
-        {page === "transactions" && <section className="panel"><div className="panel-heading"><h2>{t.history}</h2><div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option>{TYPES.map(x=><option key={x}>{x}</option>)}</select><button onClick={exportCSV}>{t.export}</button></div></div><TransactionTable rows={visibleRows} onDelete={deleteTransaction} t={t}/></section>}
-        {page === "reports" && <section className="panel"><h2>{t.reports}</h2><div className="report-grid"><p>{t.income}<b>ETB {money(totals.income)}</b></p><p>{t.expense}<b>ETB {money(totals.expense)}</b></p><p>{t.transfer}<b>ETB {money(totals.transfer)}</b></p><p>{t.adjustment}<b>ETB {money(totals.adjustment)}</b></p></div><h3>{t.net}: ETB {money(totals.income-totals.expense)}</h3></section>}
-        {page === "settings" && <section className="panel"><h2>{t.settings}</h2><div className="settings-row"><label>{t.language}<select value={lang} onChange={e=>setLang(e.target.value)}><option value="om">Afaan Oromoo</option><option value="en">English</option></select></label><label>{t.theme}<select value={theme} onChange={e=>setTheme(e.target.value)}><option value="dark">{t.dark}</option><option value="light">{t.light}</option></select></label></div><p>{t.settingsNote}</p><p>{t.loginHint}</p></section>}
-      </>
-    }
-    {message && <p className="notice" role="status">{message}</p>}
-    <footer>Abdulaziz Finance Dashboard · ETB</footer>
-  </main>;
+ const loadRows=useCallback(async()=>{ if(!db||!session?.user?.id)return; setLoading(true); const {data,error:e}=await db.from('finance_entries').select('*').order('date',{ascending:false}).order('created_at',{ascending:false}); if(e)setError(e.message);else setRows(data||[]);setLoading(false); },[session?.user?.id]);
+ const loadCats=useCallback(async()=>{if(!db||!session?.user?.id)return;const {data,error:e}=await db.from('finance_categories').select('*').order('name');if(!e){const next={...DEFAULTS};(data||[]).forEach(c=>{next[c.type]=[...new Set([...(next[c.type]||[]),c.name])]});setCats(next)}else if(!/finance_categories/i.test(e.message))setError(e.message)},[session?.user?.id]);
+ useEffect(()=>{if(!db){setReady(true);return;}let alive=true;db.auth.getSession().then(({data,error:e})=>{if(!alive)return;if(e)setError(e.message);setSession(data.session);setReady(true)});const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>{alive=false;subscription.unsubscribe()}},[]);
+ useEffect(()=>{loadRows();loadCats()},[loadRows,loadCats]);
+ useEffect(()=>{if(!db||!session?.user?.id)return;const ch=db.channel('afd-'+session.user.id).on('postgres_changes',{event:'*',schema:'public',table:'finance_entries',filter:`user_id=eq.${session.user.id}`},loadRows).subscribe();return()=>db.removeChannel(ch)},[session?.user?.id,loadRows]);
+ const totals=useMemo(()=>rows.reduce((a,r)=>{const n=Number(r.amount||0);if(['Income','Other Income','Refund'].includes(r.type))a.income+=n;else if(['Expense','Other Expense'].includes(r.type))a.expense+=n;else if(r.type==='Transfer')a.transfer+=n;else a.adjustment+=n;return a},{income:0,expense:0,transfer:0,adjustment:0}),[rows]);
+ const filtered=useMemo(()=>rows.filter(r=>{if(period==='all')return true;if(period==='year')return r.date?.startsWith(reportYear);if(period==='custom')return r.date>=customFrom&&r.date<=customTo;return r.date?.startsWith(reportMonth)}),[rows,period,reportMonth,reportYear,customFrom,customTo]);
+ const report=useMemo(()=>filtered.reduce((a,r)=>{let n=Number(r.amount||0);if(['Income','Other Income','Refund'].includes(r.type))a.income+=n;else if(['Expense','Other Expense'].includes(r.type))a.expense+=n;else if(r.type==='Transfer')a.transfer+=n;else a.adjustment+=n;return a},{income:0,expense:0,transfer:0,adjustment:0}),[filtered]);
+ async function auth(e){e.preventDefault();setBusy(true);setError('');const res=authMode==='signup'?await db.auth.signUp({email:email.trim(),password}):await db.auth.signInWithPassword({email:email.trim(),password});if(res.error)setError(res.error.message);else if(authMode==='signup'&&!res.data.session)setNotice('Account created. Confirm the email, then sign in.');setBusy(false)}
+ async function saveEntry(e){e.preventDefault();if(!form.amount||Number(form.amount)<=0)return setError('Enter an amount greater than zero.');const rec={user_id:session.user.id,type:form.type,subcategory:['Other Income','Other Expense'].includes(form.type)?(form.subcategory||null):null,amount:Number(form.amount),method:form.method,date:form.date,note:form.note.trim()||null};const q=editing?db.from('finance_entries').update(rec).eq('id',editing).eq('user_id',session.user.id):db.from('finance_entries').insert(rec);const {error:e2}=await q;if(e2)setError(e2.message);else{setNotice(editing?'Transaction updated.':'Transaction saved.');setEditing(null);setForm({type:'Income',subcategory:'',amount:'',method:'Cash',date:today(),note:''});loadRows()}}
+ function editEntry(r){setEditing(r.id);setForm({type:r.type,subcategory:r.subcategory||'',amount:String(r.amount),method:r.method||'Cash',date:r.date||today(),note:r.note||''});setPage('Dashboard');window.scrollTo({top:0,behavior:'smooth'})}
+ async function removeEntry(id){if(!confirm('Delete this transaction?'))return;const {error:e}=await db.from('finance_entries').delete().eq('id',id).eq('user_id',session.user.id);if(e)setError(e.message);else{setNotice('Transaction deleted.');loadRows()}}
+ async function addCategory(e){e.preventDefault();const name=newCat.trim();if(!name)return;const {error:e2}=await db.from('finance_categories').insert({user_id:session.user.id,type:catType,name});if(e2)setError(e2.message);else{setNewCat('');setNotice('Category added.');loadCats()}}
+ async function renameCategory(type,name){const next=prompt('New category name:',name);if(!next||!next.trim()||next.trim()===name)return;const {error:e}=await db.from('finance_categories').update({name:next.trim()}).eq('user_id',session.user.id).eq('type',type).eq('name',name);if(e)setError(e.message);else loadCats()}
+ async function saveProfile(){const {error:e}=await db.auth.updateUser({data:{full_name:profileName.trim()}});if(e)setError(e.message);else setNotice('Profile updated.')}
+ async function importOld(){let old=[];try{old=JSON.parse(localStorage.getItem('abdulaziz_rows')||'[]')}catch{}if(!Array.isArray(old)||!old.length)return setNotice('No old local transactions found on this browser.');if(!confirm(`Import ${old.length} old transactions?`))return;const batch=old.map(r=>({user_id:session.user.id,type:TYPES.includes(r.type)?r.type:'Expense',subcategory:r.subcategory||null,amount:Number(r.amount),method:r.method||'Cash',date:r.date||today(),note:r.note||null})).filter(r=>r.amount>0&&Number.isFinite(r.amount));const {error:e}=await db.from('finance_entries').insert(batch);if(e)setError(e.message);else{setNotice(`${batch.length} old transactions imported; original local copy kept.`);loadRows()}}
+ async function deleteCategory(type,name){if(!confirm(`Remove category ${name}? Existing transactions are kept.`))return;const {error:e}=await db.from('finance_categories').delete().eq('user_id',session.user.id).eq('type',type).eq('name',name);if(e)setError(e.message);else loadCats()}
+ function exportCsv(){const cols=['date','type','subcategory','amount','method','note'];const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[cols.join(','),...rows.map(r=>cols.map(k=>esc(r[k])).join(','))].join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'abdulaziz-finance.csv')}
+ function backup(){download(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),transactions:rows,categories:cats},null,2)],{type:'application/json'}),'abdulaziz-finance-backup.json')}
+ function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+ async function changePassword(){const next=prompt('Enter your new password (at least 6 characters):');if(!next)return;if(next.length<6)return setError('Password must be at least 6 characters.');const {error:e}=await db.auth.updateUser({password:next});if(e)setError(e.message);else setNotice('Password updated.')}
+ async function resetPassword(){if(!email.trim())return setError('Enter your email address first.');const {error:e}=await db.auth.resetPasswordForEmail(email.trim());if(e)setError(e.message);else setNotice('Password reset email sent.')}
+ async function signOut(){await db.auth.signOut();setRows([])}
+ function theme(v){setDark(v);localStorage.setItem('afd_theme',v?'dark':'light')}
+ function setCurr(v){setCurrency(v);localStorage.setItem('afd_currency',v)}
+ function setLang(v){setLanguage(v);localStorage.setItem('afd_lang',v)}
+ if(!ready)return <main className="app dark"><p>Loading…</p></main>;
+ if(!db)return <main className="app dark"><section className="auth-card"><h1>Abdulaziz Finance Dashboard</h1><h2>Supabase connection missing</h2><p>Vercel environment variables barbaachisu:</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p>Project URL fayyadami; /rest/v1/ hin dabaliin. Publishable/anon key qofaan fayyadami.</p></section></main>;
+ if(!session)return <main className={`app auth-shell ${dark?'dark':'light'}`}><section className="auth-card"><p className="eyebrow">ABDULAZIZ OFFICIAL</p><h1>Finance Dashboard</h1><div className="auth-tabs"><button onClick={()=>setAuthMode('signin')} className={authMode==='signin'?'active':''}>Sign in</button><button onClick={()=>setAuthMode('signup')} className={authMode==='signup'?'active':''}>Create account</button></div><form className="auth-form" onSubmit={auth}><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" minLength="6" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary" disabled={busy}>{busy?'Please wait…':authMode==='signup'?'Create account':'Sign in'}</button></form><button onClick={resetPassword}>Forgot password?</button>{error&&<p className="error">{error}</p>}{notice&&<p className="notice">{notice}</p>}<p className="muted">Same account fayyadami bilbila fi computer hunda irratti.</p></section></main>;
+ const subcats=cats[form.type]||[];
+ return <main className={`app ${dark?'dark':'light'}`}>
+ <header className="site-header"><div><p className="eyebrow">ABDULAZIZ OFFICIAL</p><h1>Finance Dashboard</h1><p className="muted">{session.user.email} · {currency} · Cloud account</p></div><div className="header-actions"><button onClick={()=>theme(!dark)}>{dark?'Light mode':'Dark mode'}</button><button onClick={signOut}>Sign out</button></div></header>
+ <nav>{['Dashboard','Transactions','Reports','Settings'].map(x=><button key={x} className={page===x?'selected':''} onClick={()=>setPage(x)}>{x}</button>)}</nav>
+ {error&&<p className="error banner">{error}</p>}{notice&&<p className="notice banner">{notice}</p>}
+ {page==='Dashboard'&&<>
+ <section className="stats"><article><span>Total Income</span><b>{currency} {money(totals.income)}</b></article><article><span>Total Expenses</span><b>{currency} {money(totals.expense)}</b></article><article><span>Balance</span><b>{currency} {money(totals.income-totals.expense)}</b></article></section>
+ <section className="panel"><div className="section-heading"><h2>{editing?'Edit transaction':'Add transaction'}</h2><span className="small-label">Cloud saved</span></div><form className="transaction-form" onSubmit={saveEntry}><label>Type<select value={form.type} onChange={e=>setForm({...form,type:e.target.value,subcategory:''})}>{TYPES.map(t=><option key={t}>{t}</option>)}</select></label>
+ {['Other Income','Other Expense'].includes(form.type)&&<label>Subcategory<select value={form.subcategory} onChange={e=>setForm({...form,subcategory:e.target.value})}><option value="">Choose category</option>{subcats.map(c=><option key={c}>{c}</option>)}</select></label>}
+ <label>Amount ({currency})<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></label><label>Payment method<select value={form.method} onChange={e=>setForm({...form,method:e.target.value})}>{METHODS.map(m=><option key={m}>{m}</option>)}</select></label><label>Date<input type="date" required value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></label><label>Note<input value={form.note} onChange={e=>setForm({...form,note:e.target.value})} placeholder="Optional details"/></label><button className="primary">{editing?'Update transaction':'Save transaction'}</button>{editing&&<button type="button" onClick={()=>{setEditing(null);setForm({type:'Income',subcategory:'',amount:'',method:'Cash',date:today(),note:''})}}>Cancel edit</button>}</form></section>
+ <section className="panel"><div className="section-heading"><h2>Recent transactions</h2><button onClick={()=>setPage('Transactions')}>View all</button></div><Transactions rows={rows.slice(0,6)} edit={editEntry} remove={removeEntry} currency={currency}/></section></>}
+ {page==='Transactions'&&<section className="panel"><div className="section-heading"><h2>Transaction history</h2><div><button onClick={exportCsv}>Export CSV</button> <button onClick={backup}>Backup JSON</button></div></div><Transactions rows={rows} edit={editEntry} remove={removeEntry} currency={currency}/></section>}
+ {page==='Reports'&&<section className="panel"><div className="section-heading"><h2>Reports</h2><button onClick={exportCsv}>Export CSV</button></div><div className="report-filters"><label>Period<select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Month</option><option value="year">Year</option><option value="custom">Custom range</option><option value="all">All time</option></select></label>{period==='month'&&<label>Month<input type="month" value={reportMonth} onChange={e=>setReportMonth(e.target.value)}/></label>}{period==='year'&&<label>Year<input type="number" value={reportYear} onChange={e=>setReportYear(e.target.value)}/></label>}{period==='custom'&&<><label>From<input type="date" value={customFrom} onChange={e=>setCustomFrom(e.target.value)}/></label><label>To<input type="date" value={customTo} onChange={e=>setCustomTo(e.target.value)}/></label></>}</div><div className="report-grid"><p>Income <b>{currency} {money(report.income)}</b></p><p>Expenses <b>{currency} {money(report.expense)}</b></p><p>Transfers <b>{currency} {money(report.transfer)}</b></p><p>Adjustments <b>{currency} {money(report.adjustment)}</b></p><p>Net balance <b>{currency} {money(report.income-report.expense)}</b></p><p>Transactions <b>{filtered.length}</b></p></div><h3>Category breakdown</h3>{Object.entries(filtered.reduce((a,r)=>{const k=r.subcategory||r.type;a[k]=(a[k]||0)+Number(r.amount);return a},{})).map(([k,v])=><p className="breakdown" key={k}>{k}<b>{currency} {money(v)}</b></p>)}</section>}
+ {page==='Settings'&&<>
+ <section className="panel"><h2>Profile & account</h2><p>Signed in as <b>{session.user.email}</b></p><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="Your name"/></label><button onClick={saveProfile}>Save profile</button><button onClick={changePassword}>Change password</button><button onClick={resetPassword}>Send password reset email</button></section>
+ <section className="panel"><h2>Preferences</h2><div className="settings-grid"><label>Currency<select value={currency} onChange={e=>setCurr(e.target.value)}>{['ETB','USD','EUR','GBP','KES','AED'].map(x=><option key={x}>{x}</option>)}</select></label><label>Language<select value={language} onChange={e=>setLang(e.target.value)}><option>English</option><option>Afaan Oromo</option></select></label><label>Appearance<select value={dark?'dark':'light'} onChange={e=>theme(e.target.value==='dark')}><option value="dark">Dark</option><option value="light">Light</option></select></label></div><p className="muted">Currency/language/theme filannoo browser kana keessatti kuufama.</p></section>
+ <section className="panel"><h2>Manage custom categories</h2><label>Category type<select value={catType} onChange={e=>setCatType(e.target.value)}><option>Other Income</option><option>Other Expense</option></select></label><form className="category-add" onSubmit={addCategory}><input placeholder="New category name" value={newCat} onChange={e=>setNewCat(e.target.value)}/><button className="primary">Add category</button></form>{['Other Income','Other Expense'].map(t=><div key={t}><h3>{t}</h3>{(cats[t]||[]).map(c=><p className="breakdown" key={c}>{c}{!DEFAULTS[t].includes(c)&&<span><button onClick={()=>renameCategory(t,c)}>Rename</button> <button className="delete-button" onClick={()=>deleteCategory(t,c)}>Remove</button></span>}</p>)}</div>)}</section>
+ <section className="panel"><h2>Data backup & cloud</h2><p>Transactions Supabase keessatti kuufamu; account kanaan device biraa irratti seeni.</p><button onClick={importOld}>Import old browser data</button><button onClick={backup}>Download full JSON backup</button> <button onClick={exportCsv}>Export transactions CSV</button><p className="muted">Realtime sync requires finance_entries table and Realtime enabled. Custom categories require finance_categories table (SQL file keessatti dabalameera).</p></section>
+ </>}
+ <footer>Abdulaziz Finance Dashboard · {currency} · Secure cloud data</footer>
+ </main>;
 }
-
-function TransactionTable({rows,onDelete,t}) {
-  if (!rows.length) return <p>{t.noRows}</p>;
-  return <div className="table-wrap"><table><thead><tr><th>{t.date}</th><th>{t.type}</th><th>{t.category}</th><th>{t.method}</th><th>{t.amount}</th><th></th></tr></thead><tbody>
-    {rows.map(r=><tr key={r.id}><td>{r.date}</td><td>{r.type}</td><td>{r.subcategory || r.note || "—"}</td><td>{r.method}</td><td>ETB {money(r.amount)}</td><td><button className="delete-btn" onClick={()=>onDelete(r.id)}>{t.delete}</button></td></tr>)}
-  </tbody></table></div>;
-}
-createRoot(document.getElementById("root")).render(<App/>);
+function Transactions({rows,edit,remove,currency}){if(!rows.length)return <p className="muted">No transactions yet.</p>;return <div className="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category / Note</th><th>Method</th><th>Amount</th><th>Actions</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{r.date}</td><td>{r.type}</td><td>{r.subcategory||r.note||'—'}</td><td>{r.method}</td><td>{currency} {money(r.amount)}</td><td><button onClick={()=>edit(r)}>Edit</button> <button className="delete-button" onClick={()=>remove(r.id)}>Delete</button></td></tr>)}</tbody></table></div>}
+createRoot(document.getElementById('root')).render(<App/>);

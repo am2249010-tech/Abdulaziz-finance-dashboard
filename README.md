@@ -1,16 +1,29 @@
 # Abdulaziz Finance Dashboard
 
-## Deploy/build
-1. Upload the contents of this folder to the existing GitHub/Vercel project (keep the `src/` folder).
-2. Vercel build command: `npm run build`; output directory: `dist`.
-3. Add Vercel Environment Variables:
-   - `VITE_SUPABASE_URL` = Supabase Project URL (not the `/rest/v1/` URL)
-   - `VITE_SUPABASE_ANON_KEY` = Supabase anon/public key
-4. In Supabase > SQL Editor, run `supabase-schema.sql`.
-5. Redeploy in Vercel. Open the site and create an account. Sign in with that same account on each device.
+React + Vite + Supabase finance dashboard.
 
-## Important
-- This version uses Supabase Auth and row-level security; each account sees only its own transactions.
-- Existing browser-only transactions are not automatically migrated. Export/backup them before replacing the old app.
-- Do not put a Supabase `service_role` key in Vercel frontend variables. Use only the anon/public key.
-- If Supabase email confirmation is enabled, confirm the signup email before signing in.
+## Included
+- Income, Other Income, Expense, Other Expense, Transfer, Refund, Adjustment
+- Other Income / Other Expense custom subcategories (stored per user in Supabase)
+- Built-in Other Expense categories: For Family, For Agr., For Charity, For Benzene, For Fertilizer
+- Create, edit, delete transactions; realtime refresh across signed-in devices
+- Dashboard totals, monthly/yearly/custom/all-time reports, category breakdown
+- Settings: profile display name, password update/reset, currency preference, language preference, light/dark preference, category management
+- CSV export, JSON backup, legacy browser transaction import
+
+## Required Vercel environment variables
+- `VITE_SUPABASE_URL` = `https://ennxbsbppnstkrhpnlbk.supabase.co` (Project URL only; no `/rest/v1/`)
+- `VITE_SUPABASE_ANON_KEY` = Supabase publishable/anon public key
+
+Never expose a service_role key in frontend environment variables.
+
+## Database
+Run the complete `supabase-schema.sql` in Supabase SQL Editor. It creates/updates `finance_entries` and creates `finance_categories` with per-user RLS policies. Realtime must be enabled for `finance_entries` for live updates.
+
+## Deploy
+Upload the contents of this folder to the existing GitHub repository. Vercel build command: `npm run build`; output directory: `dist`.
+
+## Notes
+- The currency, theme and language selection are browser preferences. Language selection is a stored preference; full interface translation is not yet implemented.
+- Refunds are counted as income and adjustments/transfers are shown separately; they do not alter the net balance formula.
+- Old local records are imported only when the user explicitly chooses import from the same browser where those records exist.
