@@ -67,3 +67,20 @@
 .dashboard-main .panel{border-radius:15px;box-shadow:0 6px 22px #07142a08}
 .dashboard-main footer{padding-bottom:8px}
 @media(max-width:760px){.app:has(.dashboard-shell){padding:0}.dashboard-shell{grid-template-columns:1fr;border-radius:0;border:0;min-height:100vh}.dashboard-sidebar{min-height:0;padding:13px 12px}.sidebar-brand{padding:0 5px 12px}.sidebar-label,.sidebar-bottom{display:none}.sidebar-nav{display:flex;overflow-x:auto;margin:0;gap:5px}.sidebar-nav button{width:auto;white-space:nowrap;padding:10px 12px;font-size:12px}.nav-symbol{display:none}.dashboard-main{padding:20px 13px}.dashboard-main .site-header{gap:10px}.dashboard-main .site-header h1{font-size:25px}.dashboard-main .header-actions{width:auto}.dashboard-main .stats{grid-template-columns:1fr}.dashboard-main .section-heading{align-items:flex-start}}
+
+
+/* Abdulaziz Official welcome dashboard */
+.welcome-banner{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 22px;padding:25px 28px;border:1px solid #315b9d;border-radius:17px;background:radial-gradient(circle at 85% 5%,#6e9cff44,transparent 30%),linear-gradient(112deg,#122d55,#1e4b8c 68%,#285caa);color:#fff;box-shadow:0 12px 28px #173b7024}
+.welcome-banner>div:first-child{min-width:0}
+.welcome-tag{display:inline-block;margin-bottom:9px;color:#b9d0ff;font-size:9px;font-weight:850;letter-spacing:2px}
+.welcome-banner h2{margin:0 0 7px;font-size:clamp(19px,2.4vw,25px);letter-spacing:-.5px}
+.welcome-banner p{margin:0;color:#d0def5;font-size:12px;line-height:1.6}
+.welcome-actions{display:flex;flex-wrap:wrap;gap:9px;flex:none}
+.welcome-actions button{border-color:#ffffff42;background:#ffffff15;color:#fff;font-size:12px;font-weight:750}
+.welcome-actions button:first-child{background:#fff;color:#17417e;border-color:#fff}
+.dashboard-main .stats article{padding:22px 20px}
+.dashboard-main .stats article:nth-child(1){border-top:3px solid #27ad80}
+.dashboard-main .stats article:nth-child(2){border-top:3px solid #e18a58}
+.dashboard-main .stats article:nth-child(3){border-top:3px solid #5488ef}
+.dashboard-main .panel h2{letter-spacing:-.25px}
+@media(max-width:760px){.welcome-banner{align-items:flex-start;flex-direction:column;padding:20px 18px;gap:16px}.welcome-actions{width:100%}.welcome-actions button{flex:1}.dashboard-main .stats article{padding:18px}}
