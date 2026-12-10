@@ -57,7 +57,36 @@ function App(){
  if(!ready)return <main className="app dark"><p>Loading…</p></main>;
  if(!db)return <main className="app dark"><section className="auth-card"><h1>Abdulaziz Finance Dashboard</h1><h2>Supabase connection missing</h2><p>Vercel environment variables barbaachisu:</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p>Project URL fayyadami; /rest/v1/ hin dabaliin. Publishable/anon key qofaan fayyadami.</p></section></main>;
  if(recovering&&session)return <main className={`app auth-shell ${dark?'dark':'light'}`}><section className="auth-card"><p className="eyebrow">ABDULAZIZ OFFICIAL</p><h1>Set a new password</h1><form className="auth-form" onSubmit={finishPasswordReset}><label>New password<input type="password" minLength="6" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary">Update password</button></form>{error&&<p className="error">{error}</p>}{notice&&<p className="notice">{notice}</p>}</section></main>;
- if(!session)return <main className={`app auth-shell ${dark?'dark':'light'}`}><section className="auth-card"><p className="eyebrow">ABDULAZIZ OFFICIAL</p><h1>Finance Dashboard</h1><div className="auth-tabs"><button onClick={()=>setAuthMode('signin')} className={authMode==='signin'?'active':''}>Sign in</button><button onClick={()=>setAuthMode('signup')} className={authMode==='signup'?'active':''}>Create account</button></div><form className="auth-form" onSubmit={auth}><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" minLength="6" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary" disabled={busy}>{busy?'Please wait…':authMode==='signup'?'Create account':'Sign in'}</button></form><button onClick={resetPassword}>Forgot password?</button>{error&&<p className="error">{error}</p>}{notice&&<p className="notice">{notice}</p>}<p className="muted">Same account fayyadami bilbila fi computer hunda irratti.</p></section></main>;
+ if(!session)return <main className={'app auth-shell auth-redesign '+(dark?'dark':'light')}>
+  <section className="auth-layout">
+   <aside className="auth-brand-panel">
+    <div className="brand-mark">AO</div>
+    <p className="eyebrow">ABDULAZIZ OFFICIAL</p>
+    <h1>Make every<br/><span>birr count.</span></h1>
+    <p className="brand-copy">A clearer view of your money. Keep your income, expenses and financial progress together in one secure place.</p>
+    <div className="brand-highlights">
+     <div><span className="highlight-icon">↗</span><span><b>Track your finances</b><small>Income and expenses in one place</small></span></div>
+     <div><span className="highlight-icon">⌁</span><span><b>Stay in sync</b><small>Your account, available across devices</small></span></div>
+     <div><span className="highlight-icon">◷</span><span><b>Understand your progress</b><small>Reports that make money clearer</small></span></div>
+    </div>
+    <div className="brand-footer">PERSONAL FINANCE · SECURE CLOUD ACCESS</div>
+   </aside>
+   <section className="auth-card auth-card-new">
+    <p className="auth-kicker">{authMode==='signin'?'WELCOME BACK':'GET STARTED'}</p>
+    <h2>{authMode==='signin'?'Sign in to your account':'Create your account'}</h2>
+    <p className="auth-description">{authMode==='signin'?'Enter your details to continue to your finance dashboard.':'Create an account to securely manage your finances.'}</p>
+    <div className="auth-tabs"><button type="button" onClick={()=>{setAuthMode('signin');setError('');setNotice('')}} className={authMode==='signin'?'active':''}>Sign In</button><button type="button" onClick={()=>{setAuthMode('signup');setError('');setNotice('')}} className={authMode==='signup'?'active':''}>Create Account</button></div>
+    <form className="auth-form" onSubmit={auth}>
+     <label>Email address<input type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+     <label>Password<input type="password" autoComplete={authMode==='signin'?'current-password':'new-password'} placeholder="Enter your password" minLength="6" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+     {authMode==='signin'&&<button type="button" className="forgot-link" onClick={resetPassword}>Forgot password?</button>}
+     <button className="primary auth-submit" disabled={busy}>{busy?'Please wait…':authMode==='signup'?'Create Account':'Sign In'} <span>→</span></button>
+    </form>
+    {error&&<p className="error auth-message">{error}</p>}{notice&&<p className="notice auth-message">{notice}</p>}
+    <p className="auth-security"><span>▣</span> Your account and financial data are protected.</p>
+   </section>
+  </section>
+ </main>;
  const subcats=cats[form.type]||[];
  return <main className={`app ${dark?'dark':'light'}`}>
  <header className="site-header"><div><p className="eyebrow">ABDULAZIZ OFFICIAL</p><h1>Finance Dashboard</h1><p className="muted">{session.user.email} · {currency} · Cloud account</p></div><div className="header-actions"><button onClick={()=>theme(!dark)}>{dark?'Light mode':'Dark mode'}</button><button onClick={signOut}>Sign out</button></div></header>
