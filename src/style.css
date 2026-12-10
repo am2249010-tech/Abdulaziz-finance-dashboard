@@ -40,3 +40,30 @@
 .auth-security span{color:#36b889;font-size:14px}
 @media(max-width:760px){.auth-redesign{padding:14px}.auth-layout{grid-template-columns:1fr;max-width:480px;min-height:0;border-radius:18px}.auth-brand-panel{padding:24px 25px 26px;min-height:0}.auth-brand-panel .brand-mark{width:40px;height:40px;border-radius:12px}.auth-brand-panel .eyebrow{margin-top:17px}.auth-brand-panel h1{font-size:34px;margin:8px 0}.brand-copy{font-size:13px;line-height:1.55}.brand-highlights{grid-template-columns:1fr 1fr;gap:13px;margin-top:20px}.brand-highlights>div{gap:8px}.highlight-icon{width:30px;height:30px;flex:none;font-size:16px}.brand-highlights b{font-size:11px}.brand-highlights small{font-size:10px;line-height:1.4}.brand-footer{display:none}.auth-card-new{padding:28px 25px 30px}.auth-card-new h2{font-size:25px}.auth-description{margin-bottom:20px}}
 @media(max-width:380px){.brand-highlights{grid-template-columns:1fr}.auth-brand-panel h1{font-size:30px}}
+
+/* Finance dashboard layout inspired by the supplied admin-dashboard reference */
+.dashboard-shell{width:min(100%,1440px);min-height:100vh;margin:0 auto;display:grid;grid-template-columns:252px minmax(0,1fr);gap:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 22px 65px #07142a18}
+.app:has(.dashboard-shell){padding:22px; background:#eef2f8}
+.app.dark:has(.dashboard-shell){background:#080f1d}
+.dashboard-sidebar{display:flex;flex-direction:column;min-height:calc(100vh - 46px);padding:25px 17px;background:linear-gradient(180deg,#102344,#0b1830);color:#fff}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 32px}
+.sidebar-logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#75a1ff,#3267e8);font-size:15px;font-weight:900}
+.sidebar-brand b,.sidebar-brand small,.sidebar-user b,.sidebar-user small{display:block}
+.sidebar-brand b{font-size:13px;letter-spacing:1.2px}.sidebar-brand small{margin-top:4px;font-size:9px;letter-spacing:1.7px;color:#9db5dc}
+.sidebar-label{padding:0 10px;color:#8096b9;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.sidebar-nav{display:grid;gap:7px;margin-top:8px}
+.sidebar-nav button{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px;border:0;border-radius:10px;color:#b7c6dd;text-align:left;font-size:13px}
+.sidebar-nav button.selected{background:linear-gradient(100deg,#356fe7,#2859c4);color:white;box-shadow:0 7px 18px #071b4655}
+.nav-symbol{width:19px;text-align:center;font-size:17px}
+.sidebar-bottom{display:flex;align-items:center;gap:10px;margin-top:auto;padding:17px 7px 2px;border-top:1px solid #ffffff20}
+.sidebar-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#294c7f;color:#fff;font-weight:800}
+.sidebar-user{min-width:0}.sidebar-user b{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.sidebar-user small{margin-top:4px;color:#9fb1cc;font-size:10px}
+.dashboard-main{min-width:0;padding:28px 30px;background:var(--field)}
+.dashboard-main .site-header{margin-bottom:24px}
+.dashboard-main .site-header h1{font-size:30px}
+.dashboard-main>nav{display:none}
+.dashboard-main .stats article{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 6px 20px #07142a0a}
+.dashboard-main .stats article:after{content:"";position:absolute;right:-24px;top:-26px;width:90px;height:90px;border-radius:50%;background:#4779f511}
+.dashboard-main .panel{border-radius:15px;box-shadow:0 6px 22px #07142a08}
+.dashboard-main footer{padding-bottom:8px}
+@media(max-width:760px){.app:has(.dashboard-shell){padding:0}.dashboard-shell{grid-template-columns:1fr;border-radius:0;border:0;min-height:100vh}.dashboard-sidebar{min-height:0;padding:13px 12px}.sidebar-brand{padding:0 5px 12px}.sidebar-label,.sidebar-bottom{display:none}.sidebar-nav{display:flex;overflow-x:auto;margin:0;gap:5px}.sidebar-nav button{width:auto;white-space:nowrap;padding:10px 12px;font-size:12px}.nav-symbol{display:none}.dashboard-main{padding:20px 13px}.dashboard-main .site-header{gap:10px}.dashboard-main .site-header h1{font-size:25px}.dashboard-main .header-actions{width:auto}.dashboard-main .stats{grid-template-columns:1fr}.dashboard-main .section-heading{align-items:flex-start}}
