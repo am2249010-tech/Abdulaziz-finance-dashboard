@@ -89,8 +89,15 @@ function App(){
  </main>;
  const subcats=cats[form.type]||[];
  return <main className={`app ${dark?'dark':'light'}`}>
- <header className="site-header"><div><p className="eyebrow">ABDULAZIZ OFFICIAL</p><h1>Finance Dashboard</h1><p className="muted">{session.user.email} · {currency} · Cloud account</p></div><div className="header-actions"><button onClick={()=>theme(!dark)}>{dark?'Light mode':'Dark mode'}</button><button onClick={signOut}>Sign out</button></div></header>
- <nav>{['Dashboard','Transactions','Reports','Settings'].map(x=><button key={x} className={page===x?'selected':''} onClick={()=>setPage(x)}>{x}</button>)}</nav>
+ <div className="dashboard-shell">
+ <aside className="dashboard-sidebar">
+  <div className="sidebar-brand"><span className="sidebar-logo">AO</span><span><b>ABDULAZIZ</b><small>FINANCE PORTAL</small></span></div>
+  <p className="sidebar-label">MAIN MENU</p>
+  <nav className="sidebar-nav">{['Dashboard','Transactions','Reports','Settings'].map((x,i)=><button key={x} className={page===x?'selected':''} onClick={()=>setPage(x)}><span className="nav-symbol">{['▦','↔','▥','⚙'][i]}</span>{x}</button>)}</nav>
+  <div className="sidebar-bottom"><span className="sidebar-avatar">{(session.user.email||'U').slice(0,1).toUpperCase()}</span><span className="sidebar-user"><b>{session.user.email}</b><small>Personal account</small></span></div>
+ </aside>
+ <div className="dashboard-main">
+ <header className="site-header"><div><p className="eyebrow">FINANCIAL OVERVIEW</p><h1>{page}</h1><p className="muted">Welcome back · Your finances at a glance</p></div><div className="header-actions"><button onClick={()=>theme(!dark)}>{dark?'Light mode':'Dark mode'}</button><button onClick={signOut}>Sign out</button></div></header>
  {error&&<p className="error banner">{error}</p>}{notice&&<p className="notice banner">{notice}</p>}
  {page==='Dashboard'&&<>
  <section className="stats"><article><span>Total Income</span><b>{currency} {money(totals.income)}</b></article><article><span>Total Expenses</span><b>{currency} {money(totals.expense)}</b></article><article><span>Balance</span><b>{currency} {money(totals.income-totals.expense)}</b></article></section>
@@ -107,6 +114,7 @@ function App(){
  <section className="panel"><h2>Data backup & cloud</h2><p>Transactions Supabase keessatti kuufamu; account kanaan device biraa irratti seeni.</p><button onClick={importOld}>Import old browser data</button><button onClick={backup}>Download full JSON backup</button> <button onClick={exportCsv}>Export transactions CSV</button><p className="muted">Realtime sync requires finance_entries table and Realtime enabled. Custom categories require finance_categories table (SQL file keessatti dabalameera).</p></section>
  </>}
  <footer>Abdulaziz Finance Dashboard · {currency} · Secure cloud data</footer>
+ </div></div>
  </main>;
 }
 function Transactions({rows,edit,remove,currency}){if(!rows.length)return <p className="muted">No transactions yet.</p>;return <div className="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category / Note</th><th>Method</th><th>Amount</th><th>Actions</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{r.date}</td><td>{r.type}</td><td>{r.subcategory||r.note||'—'}</td><td>{r.method}</td><td>{currency} {money(r.amount)}</td><td><button onClick={()=>edit(r)}>Edit</button> <button className="delete-button" onClick={()=>remove(r.id)}>Delete</button></td></tr>)}</tbody></table></div>}
