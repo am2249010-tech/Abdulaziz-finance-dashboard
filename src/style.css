@@ -276,3 +276,24 @@
 .official-lower-grid>.panel{width:100% !important;min-width:0}
 .official-quick{grid-column:auto !important}
 .official-quick button{display:block;width:100%;margin:0 0 9px}
+
+
+/* Horizontal dashboard sections: welcome banner, profile, settings, quick actions */
+.official-hero{
+  display:grid !important;
+  grid-template-columns:1.15fr .85fr !important;
+  flex-direction:initial !important;
+  align-items:stretch !important;
+}
+.official-hero .hero-copy,.official-hero .hero-art{width:auto}
+.official-lower-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  flex-direction:initial !important;
+  gap:14px !important;
+}
+.official-lower-grid>.panel{width:auto !important;min-width:0}
+@media(max-width:760px){
+  .official-hero{grid-template-columns:1fr !important}
+  .official-lower-grid{grid-template-columns:1fr !important}
+}
