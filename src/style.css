@@ -261,3 +261,18 @@
   .dashboard-main{padding:12px 7px}
 }
 
+
+
+/* Display the requested four dashboard sections as a vertical list */
+.official-hero{display:flex !important;flex-direction:column !important;align-items:stretch !important}
+.official-hero .hero-copy{width:100%}
+.official-hero .hero-art{width:100%}
+.official-lower-grid{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:14px !important;
+}
+.official-lower-grid>.panel{width:100% !important;min-width:0}
+.official-quick{grid-column:auto !important}
+.official-quick button{display:block;width:100%;margin:0 0 9px}
