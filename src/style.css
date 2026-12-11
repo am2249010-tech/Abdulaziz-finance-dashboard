@@ -325,3 +325,14 @@
   .official-hero{grid-template-columns:1fr !important}
   .official-lower-grid{grid-template-columns:1fr !important}
 }
+
+
+/* Requested arrangement: welcome banner first, then profile/settings/actions in one row */
+.official-hero{order:-2}
+.official-topbar{order:-1}
+.official-lower-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.official-lower-grid>.panel{min-width:0!important}
+@media(max-width:760px){
+  .official-lower-grid{display:flex!important;flex-direction:row!important;align-items:stretch;overflow-x:auto;gap:10px;padding-bottom:8px}
+  .official-lower-grid>.panel{flex:0 0 min(82vw,290px)!important;min-width:min(82vw,290px)!important}
+}
