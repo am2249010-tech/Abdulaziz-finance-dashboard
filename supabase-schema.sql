@@ -40,7 +40,7 @@ end $$;
 create table if not exists public.finance_categories (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  type text not null check (type in ('Other Income','Other Expense')),
+  type text not null check (type in ('Income','Other Income','Expense','Other Expense')),
   name text not null check (length(trim(name)) > 0),
   created_at timestamptz not null default now(),
   unique(user_id,type,name)
