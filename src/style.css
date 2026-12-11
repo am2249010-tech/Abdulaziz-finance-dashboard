@@ -336,3 +336,27 @@
   .official-lower-grid{display:flex!important;flex-direction:row!important;align-items:stretch;overflow-x:auto;gap:10px;padding-bottom:8px}
   .official-lower-grid>.panel{flex:0 0 min(82vw,290px)!important;min-width:min(82vw,290px)!important}
 }
+
+
+/* Keep My Profile, Setting, Quick Actions together in this exact left-to-right order */
+.official-lower-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:12px!important;
+}
+.official-lower-grid>.official-profile{grid-column:1!important;grid-row:1!important}
+.official-lower-grid>.official-settings{grid-column:2!important;grid-row:1!important}
+.official-lower-grid>.official-quick{grid-column:3!important;grid-row:1!important}
+.official-lower-grid>.panel{width:auto!important;min-width:0!important}
+@media(max-width:760px){
+  .official-lower-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:7px!important;
+  }
+  .official-lower-grid>.panel{padding:10px 8px!important}
+  .official-lower-grid h2{font-size:12px!important;overflow-wrap:anywhere}
+  .official-lower-grid button,.official-lower-grid select{font-size:10px!important;padding:7px 5px!important}
+  .official-lower-grid .setting-line{gap:4px!important;flex-wrap:wrap}
+}
