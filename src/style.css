@@ -722,3 +722,25 @@
   .official-stats{grid-template-columns:1fr!important}
   .official-top-actions select{max-width:90px!important}
 }
+
+
+/* Daily / weekly / monthly report controls and visual insights */
+.report-panel .report-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+.report-panel .report-filters label{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1}
+.report-panel .report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.report-panel .report-grid p{display:flex;flex-direction:column;gap:8px;padding:14px;margin:0;border:1px solid #263b64;border-radius:12px;background:#142344;color:#c7d5ed}
+.report-panel .report-grid b{font-size:18px;color:#fff;overflow-wrap:anywhere}
+.report-insights{padding:16px;margin:16px 0;border:1px solid #263b64;border-radius:12px;background:#101e3a}
+.report-insights h3{margin:0 0 14px}
+.report-bar-row{display:grid;grid-template-columns:90px minmax(50px,1fr) minmax(100px,auto);align-items:center;gap:10px;margin:12px 0;font-size:12px}
+.report-bar-track{height:10px;border-radius:20px;background:#263958;overflow:hidden}
+.report-bar-track i{display:block;height:100%;border-radius:20px}
+.report-bar-track .income-bar{background:#2998ff}
+.report-bar-track .expense-bar{background:#22c58b}
+@media(max-width:600px){
+ .report-panel .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-panel .report-grid p{padding:10px}
+ .report-panel .report-grid b{font-size:14px}
+ .report-bar-row{grid-template-columns:64px minmax(35px,1fr);gap:7px}
+ .report-bar-row>b{grid-column:2;font-size:11px}
+}
