@@ -427,3 +427,56 @@
     scroll-snap-align:none!important;
   }
 }
+
+
+/* Compact dashboard sizing and reference-style account cards */
+.dashboard-main{padding:20px 22px!important}
+.official-topbar{padding-bottom:14px!important;margin-bottom:16px!important}
+.official-hero{min-height:235px!important;margin-bottom:15px!important}
+.hero-copy{padding:23px 26px!important}
+.hero-art{min-height:235px!important}
+.hero-initials{width:155px!important;height:155px!important;font-size:52px!important}
+.official-stats{gap:10px!important;margin-bottom:14px!important}
+.official-stats article{padding:13px 14px!important}
+.official-lower-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1.05fr) minmax(0,.9fr)!important;
+  gap:12px!important;
+  margin:0 0 14px!important;
+}
+.official-lower-grid>.panel{
+  min-width:0!important;
+  padding:14px!important;
+  border-radius:13px!important;
+}
+.official-lower-grid h2{font-size:14px!important;margin-bottom:12px!important}
+.official-profile .profile-avatar{width:76px!important;height:76px!important;margin:8px auto 10px!important}
+.official-profile h3{font-size:14px!important}
+.official-profile .profile-detail{font-size:10px!important;margin-top:7px!important}
+.official-profile .profile-handle{font-size:10px!important}
+.official-profile .verified-pill{font-size:8px!important;padding:4px 8px!important}
+.official-profile .section-heading button{font-size:9px!important;padding:6px 8px!important}
+.official-settings .setting-line{padding:8px 0!important;font-size:11px!important}
+.official-settings .setting-line select{font-size:10px!important;padding:6px 8px!important}
+.official-settings .settings-save{padding:9px!important;font-size:11px!important;margin-top:9px!important}
+.official-quick button{width:100%!important;margin:5px 0!important;padding:9px 8px!important;font-size:11px!important}
+@media(max-width:760px){
+ .dashboard-main{padding:14px 11px!important}
+ .official-topbar{gap:9px!important;margin-bottom:12px!important}
+ .official-hero{min-height:0!important}
+ .hero-copy{padding:18px 17px!important}
+ .hero-art{min-height:175px!important}
+ .hero-initials{width:118px!important;height:118px!important;font-size:40px!important}
+ .official-stats{gap:8px!important}
+ .official-stats article{padding:12px!important}
+ .official-lower-grid{
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   gap:10px!important;
+   overflow:visible!important;
+ }
+ .official-lower-grid>.panel{width:100%!important;min-width:0!important;padding:14px!important}
+ .official-lower-grid h2{font-size:14px!important}
+ .official-lower-grid .setting-line{flex-wrap:nowrap!important}
+ .official-quick button{font-size:11px!important;padding:10px!important}
+}
