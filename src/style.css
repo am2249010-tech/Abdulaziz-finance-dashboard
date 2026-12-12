@@ -549,3 +549,43 @@
  .official-settings .setting-line{padding:3px 0!important}
  .official-quick button{padding:6px!important}
 }
+
+
+/* Put the three cards side by side, not stacked vertically */
+.dashboard-main:has(>.official-hero)>.official-lower-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  gap:10px!important;
+  align-items:stretch!important;
+  overflow:visible!important;
+}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-profile,
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-settings,
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-quick{
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:auto!important;
+}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-profile{grid-column:1!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-settings{grid-column:2!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-quick{grid-column:3!important}
+@media(max-width:760px){
+ .dashboard-main:has(>.official-hero)>.official-lower-grid{
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   gap:6px!important;
+ }
+ .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{
+   padding:7px 5px!important;
+ }
+ .dashboard-main:has(>.official-hero)>.official-lower-grid h2{
+   font-size:10px!important;overflow-wrap:anywhere;
+ }
+ .official-profile .profile-avatar{width:34px!important;height:34px!important}
+ .official-profile .profile-handle,.official-profile .profile-detail{font-size:8px!important}
+ .official-settings .setting-line{font-size:8px!important;gap:2px!important}
+ .official-settings .setting-line select{font-size:8px!important;padding:3px!important}
+ .official-quick button{font-size:8px!important;padding:5px 3px!important}
+}
