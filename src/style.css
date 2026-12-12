@@ -589,3 +589,12 @@
  .official-settings .setting-line select{font-size:8px!important;padding:3px!important}
  .official-quick button{font-size:8px!important;padding:5px 3px!important}
 }
+
+
+/* Final dashboard section order: Welcome, account cards, add transaction, recent transactions, stats */
+.dashboard-main:has(>.official-hero)>.official-hero{order:1!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid{order:2!important}
+.dashboard-main:has(>.official-hero)>.panel:has(.transaction-form){order:3!important}
+.dashboard-main:has(>.official-hero)>.panel:has(.table-wrap){order:4!important}
+.dashboard-main:has(>.official-hero)>.official-stats{order:5!important}
+.dashboard-main:has(>.official-hero)>footer{order:6!important}
