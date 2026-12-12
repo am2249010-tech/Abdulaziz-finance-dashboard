@@ -520,3 +520,32 @@
   width:100%!important;min-width:0!important;max-width:none!important;
   min-height:0!important;padding:14px!important;
 }
+
+
+/* Reduce the vertical height of the stacked profile/settings/actions cards */
+.dashboard-main:has(>.official-hero)>.official-lower-grid{gap:8px!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{
+  padding:9px 12px!important;
+  min-height:0!important;
+  height:auto!important;
+}
+.dashboard-main:has(>.official-hero)>.official-lower-grid h2{
+  font-size:12px!important;
+  line-height:1.2!important;
+  margin:0 0 6px!important;
+}
+.official-profile .profile-avatar{width:48px!important;height:48px!important;margin:3px auto 5px!important}
+.official-profile h3{font-size:12px!important;line-height:1.2!important;margin:3px 0!important}
+.official-profile .profile-handle,.official-profile .profile-detail{font-size:9px!important;line-height:1.25!important;margin-top:3px!important}
+.official-profile .section-heading{margin-bottom:4px!important}
+.official-profile .section-heading button{padding:4px 7px!important;font-size:9px!important}
+.official-settings .setting-line{padding:4px 0!important;min-height:0!important;font-size:10px!important;line-height:1.2!important}
+.official-settings .setting-line select{padding:4px 6px!important;font-size:9px!important}
+.official-settings .settings-save{padding:6px 8px!important;font-size:10px!important;margin-top:5px!important;min-height:0!important}
+.official-quick button{padding:6px 8px!important;margin:3px 0!important;min-height:0!important;font-size:10px!important;line-height:1.2!important}
+@media(max-width:760px){
+ .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{padding:8px 10px!important}
+ .official-profile .profile-avatar{width:42px!important;height:42px!important}
+ .official-settings .setting-line{padding:3px 0!important}
+ .official-quick button{padding:6px!important}
+}
