@@ -480,3 +480,25 @@
  .official-lower-grid .setting-line{flex-wrap:nowrap!important}
  .official-quick button{font-size:11px!important;padding:10px!important}
 }
+
+
+/* Match supplied reference: hero, compact stats, then three compact cards */
+.dashboard-main:has(>.official-hero)>.official-hero{order:1!important}
+.dashboard-main:has(>.official-hero)>.official-stats{order:2!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid{order:3!important}
+.dashboard-main:has(>.official-hero)>.panel:has(.table-wrap){order:4!important}
+.dashboard-main:has(>.official-hero)>.panel:has(.transaction-form){order:6!important}
+.dashboard-main:has(>.official-hero)>footer{order:7!important}
+.official-lower-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.9fr)!important;
+ gap:11px!important;
+}
+.official-lower-grid>.panel{padding:12px!important}
+.official-profile .profile-avatar{width:68px!important;height:68px!important}
+.official-lower-grid h2{font-size:13px!important}
+@media(max-width:760px){
+ .dashboard-main:has(>.official-hero)>.official-stats{order:2!important}
+ .dashboard-main:has(>.official-hero)>.official-lower-grid{order:3!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;overflow:visible!important}
+ .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{width:100%!important;min-width:0!important}
+}
