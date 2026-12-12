@@ -389,3 +389,20 @@
  .hero-copy{padding:24px 20px}
  .hero-art{min-height:210px!important}
 }
+
+
+/* Final requested dashboard order: profile/settings/actions near top, add transaction last */
+.dashboard-main:has(>.official-hero){display:flex!important;flex-direction:column!important}
+.dashboard-main:has(>.official-hero)>.official-topbar{order:0!important}
+.dashboard-main:has(>.official-hero)>.official-hero{order:1!important}
+.dashboard-main:has(>.official-hero)>.site-header{display:none!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid{order:2!important}
+.dashboard-main:has(>.official-hero)>.official-stats{order:3!important}
+.dashboard-main:has(>.official-hero)>.panel:has(.table-wrap){order:4!important}
+.dashboard-main:has(>.official-hero)>.panel:has(.transaction-form){order:5!important}
+.dashboard-main:has(>.official-hero)>footer{order:7!important}
+.dashboard-main:has(>.official-hero)>.banner{order:6!important}
+@media(max-width:760px){
+ .dashboard-main:has(>.official-hero)>.official-lower-grid{display:flex!important;flex-direction:row!important;overflow-x:auto!important;scroll-snap-type:x mandatory}
+ .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{flex:0 0 min(84vw,320px)!important;min-width:min(84vw,320px)!important;scroll-snap-align:start}
+}
