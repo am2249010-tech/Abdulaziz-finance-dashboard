@@ -406,3 +406,24 @@
  .dashboard-main:has(>.official-hero)>.official-lower-grid{display:flex!important;flex-direction:row!important;overflow-x:auto!important;scroll-snap-type:x mandatory}
  .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{flex:0 0 min(84vw,320px)!important;min-width:min(84vw,320px)!important;scroll-snap-align:start}
 }
+
+
+/* Mobile visibility fix: show all three account cards without horizontal scrolling */
+@media(max-width:760px){
+  .dashboard-main:has(>.official-hero)>.official-lower-grid{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    flex-direction:initial!important;
+    overflow:visible!important;
+    scroll-snap-type:none!important;
+    width:100%!important;
+  }
+  .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    flex:none!important;
+    scroll-snap-align:none!important;
+  }
+}
