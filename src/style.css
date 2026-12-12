@@ -502,3 +502,21 @@
  .dashboard-main:has(>.official-hero)>.official-lower-grid{order:3!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;overflow:visible!important}
  .dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{width:100%!important;min-width:0!important}
 }
+
+
+/* Stack My Profile, Settings and Quick Actions vertically in this exact order */
+.dashboard-main:has(>.official-hero)>.official-lower-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  gap:12px!important;
+  width:100%!important;
+  overflow:visible!important;
+}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-profile{order:1!important;grid-column:1!important;grid-row:1!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-settings{order:2!important;grid-column:1!important;grid-row:2!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.official-quick{order:3!important;grid-column:1!important;grid-row:3!important}
+.dashboard-main:has(>.official-hero)>.official-lower-grid>.panel{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  min-height:0!important;padding:14px!important;
+}
