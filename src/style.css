@@ -863,3 +863,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .app.dark .official-stats article,.app.light .official-stats article{border-radius:13px!important}
  .app.dark .dashboard-main>.panel,.app.light .dashboard-main>.panel{border-radius:13px!important}
 }
+
+
+/* Refined category manager and income taxonomy */
+.category-manager{position:relative;overflow:hidden}
+.category-manager:before{content:"";position:absolute;right:-70px;top:-95px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#2687ff20,transparent 68%);pointer-events:none}
+.category-manager>.section-heading{position:relative;align-items:flex-start;gap:16px;margin-bottom:18px}
+.category-manager>.section-heading .eyebrow{margin:0 0 6px;color:#68b7ff;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.category-manager>.section-heading h2{margin:0 0 5px;font-size:clamp(19px,2vw,24px)}
+.category-manager>.section-heading .muted{margin:0;max-width:560px;font-size:13px;line-height:1.6}
+.category-manager>label{display:block;max-width:420px;margin:12px 0 10px;font-weight:700}
+.category-manager .category-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:620px;margin:10px 0 24px}
+.category-manager>div:not(.section-heading){padding:14px 15px;margin:12px 0;border:1px solid #2b4268;border-radius:14px;background:linear-gradient(145deg,#172b4c,#101d35)}
+.category-manager>div:not(.section-heading) h3{margin:0 0 10px;color:#91caff;font-size:14px;letter-spacing:.2px}
+.category-manager .breakdown{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:7px 0;border:1px solid #ffffff0c;border-radius:10px;background:#ffffff05;font-size:13px}
+.category-manager .breakdown span{display:flex;gap:6px;flex-wrap:wrap}
+.category-manager .breakdown button{padding:6px 10px;border:1px solid #38577f;border-radius:8px;background:#1c3457;color:#d9eaff;font-size:11px}
+.category-manager .breakdown .delete-button{border-color:#9c4b5b;color:#ffc0c8;background:#57273555}
+.app.light .category-manager>div:not(.section-heading){background:linear-gradient(145deg,#f5f9ff,#fff);border-color:#dce7f4}
+.app.light .category-manager .breakdown{background:#f8fbff;border-color:#e5edf6;color:#263c59}
+.app.light .category-manager .breakdown button{background:#eaf3ff;color:#1d4f86;border-color:#cbdcf0}
+@media(max-width:600px){.category-manager>.section-heading{flex-direction:column}.category-manager .category-add{grid-template-columns:1fr}.category-manager .breakdown{align-items:flex-start;flex-direction:column}.category-manager .breakdown span{width:100%}}
