@@ -908,3 +908,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .transaction-subcategory{position:relative}
 .transaction-subcategory select{border-color:#398bff!important}
 @media(max-width:600px){.brand-mark{width:56px;height:56px;font-size:26px}.official-mark{width:40px!important;height:40px!important}}
+
+
+/* Bank reconciliation feedback */
+.reconciliation-result{margin-top:18px;padding:16px;border:1px solid #3a5d89;border-radius:14px;background:linear-gradient(145deg,#142a4a,#101d35)}
+.reconciliation-result h3{margin:0 0 12px;color:#dcecff}
+.reconciliation-result .report-grid{margin:10px 0}
+.reconciliation-result .notice,.reconciliation-result .error{padding:12px 14px;border-radius:10px;font-weight:750}
+.match-success{background:#14583f!important;color:#9af0c7!important;border-color:#2b9d72!important}
+.app.light .reconciliation-result{background:linear-gradient(145deg,#f1f7ff,#fff);border-color:#d5e3f3}
+.app.light .reconciliation-result h3{color:#17365f}
