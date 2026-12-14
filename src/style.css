@@ -884,3 +884,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app.light .category-manager .breakdown{background:#f8fbff;border-color:#e5edf6;color:#263c59}
 .app.light .category-manager .breakdown button{background:#eaf3ff;color:#1d4f86;border-color:#cbdcf0}
 @media(max-width:600px){.category-manager>.section-heading{flex-direction:column}.category-manager .category-add{grid-template-columns:1fr}.category-manager .breakdown{align-items:flex-start;flex-direction:column}.category-manager .breakdown span{width:100%}}
+
+
+/* Abdulaziz Official signature monogram and transaction subcategories */
+.brand-mark,.sidebar-logo,.official-mark,.hero-initials{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-2px;
+  color:#f5fbff!important;text-shadow:0 2px 12px #48aaff55;
+}
+.brand-mark,.sidebar-logo,.official-mark{
+  background:linear-gradient(145deg,#1d8cff 0%,#1746a8 52%,#101d43 100%)!important;
+  border:1px solid #91caff88!important;box-shadow:0 7px 22px #087bff38,inset 0 1px #ffffff55!important;
+  border-radius:14px!important;
+}
+.brand-mark{width:64px;height:64px;font-size:30px;letter-spacing:-3px}
+.sidebar-logo{width:42px;height:42px;font-size:19px;letter-spacing:-2px}
+.official-mark{width:44px!important;height:44px!important;font-size:20px!important;letter-spacing:-2px!important}
+.hero-initials{font-size:58px!important;letter-spacing:-6px!important}
+.brand-mark:after,.sidebar-logo:after,.official-mark:after{
+  content:"";position:absolute;right:5px;bottom:5px;width:7px;height:7px;border-radius:50%;
+  background:#71f0c0;box-shadow:0 0 10px #71f0c0;
+}
+.transaction-subcategory{position:relative}
+.transaction-subcategory select{border-color:#398bff!important}
+@media(max-width:600px){.brand-mark{width:56px;height:56px;font-size:26px}.official-mark{width:40px!important;height:40px!important}}
