@@ -6,6 +6,36 @@
     <meta name="theme-color" content="#0c1424" />
     <meta name="description" content="Abdulaziz Finance Dashboard" />
     <title>Abdulaziz Finance Dashboard</title>
+    <style>
+      .dashboard-main > .notice.banner {
+        position: fixed !important;
+        z-index: 99999 !important;
+        top: 18px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: min(760px, calc(100vw - 32px)) !important;
+        margin: 0 !important;
+        padding: 22px 26px !important;
+        border: 2px solid #20c58a !important;
+        border-radius: 16px !important;
+        background: #073d32 !important;
+        color: #ffffff !important;
+        box-shadow: 0 14px 45px #0009 !important;
+        font-size: clamp(16px, 2.2vw, 21px) !important;
+        font-weight: 800 !important;
+        line-height: 1.55 !important;
+        overflow-wrap: anywhere !important;
+        text-align: center !important;
+      }
+      @media (max-width: 600px) {
+        .dashboard-main > .notice.banner {
+          top: 10px !important;
+          width: calc(100vw - 20px) !important;
+          padding: 17px 15px !important;
+          font-size: 16px !important;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
