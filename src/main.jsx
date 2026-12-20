@@ -45,6 +45,7 @@ function App(){
  const [activeImport,setActiveImport]=useState('');
  const [reconciliationRows,setReconciliationRows]=useState([]);
  const [balanceComparison,setBalanceComparison]=useState(null);
+ const [openingBalanceForm,setOpeningBalanceForm]=useState({date:today(),accountId:'',amount:''});
 
  const loadAccounting=useCallback(async()=>{if(!db||!session?.user?.id)return;const [a,j,l,b]=await Promise.all([db.from('accounting_accounts').select('*').eq('user_id',session.user.id).eq('is_active',true).order('code'),db.from('journal_entries').select('id,entry_number,entry_date,description,source_type,status').eq('user_id',session.user.id).order('entry_date',{ascending:false}).order('entry_number',{ascending:false}).limit(200),db.from('general_ledger').select('*').eq('user_id',session.user.id).order('entry_date',{ascending:false}).limit(500),db.from('account_balances').select('*').eq('user_id',session.user.id).order('code')]);if(a.error)setError(a.error.message);else setAccounts(a.data||[]);if(j.error)setError(j.error.message);else setJournalRows(j.data||[]);if(l.error)setError(l.error.message);else setLedgerRows(l.data||[]);if(b.error)setError(b.error.message);else setAccountBalances(b.data||[])},[session?.user?.id]);
  useEffect(()=>{loadAccounting()},[loadAccounting]);
