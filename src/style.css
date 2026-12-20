@@ -918,3 +918,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .match-success{background:#14583f!important;color:#9af0c7!important;border-color:#2b9d72!important}
 .app.light .reconciliation-result{background:linear-gradient(145deg,#f1f7ff,#fff);border-color:#d5e3f3}
 .app.light .reconciliation-result h3{color:#17365f}
+
+
+/* Accounting reports: ledger, trial balance, cash and bank books */
+.ledger-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.ledger-actions button{font-size:12px;padding:9px 11px}
+.dashboard-main tfoot th{background:#17294a;color:#fff;font-weight:800}
+.app.light .dashboard-main tfoot th{background:#eaf1fa;color:#17365f}
+@media(max-width:760px){
+ .ledger-actions{justify-content:flex-start;width:100%}
+ .ledger-actions button{flex:1 1 42%;font-size:11px}
+}
+@media print{
+ body,.app,.dashboard-shell,.dashboard-main{background:#fff!important;color:#111!important}
+ .dashboard-sidebar,.official-topbar,.site-header,.official-hero,.header-actions,.ledger-actions,nav,button{display:none!important}
+ .dashboard-shell{display:block!important}
+ .dashboard-main{padding:0!important}
+ .dashboard-main>.panel{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#111!important;margin:0 0 14px!important}
+ .dashboard-main h2,.dashboard-main p,.dashboard-main td,.dashboard-main th,.dashboard-main b{color:#111!important}
+ .dashboard-main .table-wrap{overflow:visible!important}
+ .dashboard-main table{min-width:0!important;width:100%!important;font-size:9px!important}
+ .dashboard-main th,.dashboard-main td{padding:5px!important;white-space:normal!important;border-color:#ccc!important}
+ .dashboard-main th{position:static!important;background:#eee!important}
+ .dashboard-main .muted{color:#444!important}
+}
