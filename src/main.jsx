@@ -167,6 +167,14 @@ function App(){
   </section>
  </main>;
  const subcats=cats[form.type]||[];
+ const trialBalanceRows=accountBalances.map(a=>{
+  const normalDebit=['asset','expense'].includes(a.account_type);
+  const balance=Number(a.balance||0);
+  return {...a,debit_balance:normalDebit?Math.max(balance,0):Math.max(-balance,0),credit_balance:normalDebit?Math.max(-balance,0):Math.max(balance,0)};
+ });
+ const trialBalanceTotals=trialBalanceRows.reduce((t,a)=>({debit:t.debit+a.debit_balance,credit:t.credit+a.credit_balance}),{debit:0,credit:0});
+ const cashBookRows=ledgerRows.filter(r=>r.account_code==='1000'||/cash/i.test(r.account_name||''));
+ const bankBookRows=ledgerRows.filter(r=>r.account_code!=='1000'&&(/^10(1|2|3)0$/.test(r.account_code||'')||/bank|mobile money|wallet/i.test(r.account_name||'')));
  return <main className={`app ${dark?'dark':'light'}`}>
  <div className="dashboard-shell">
  <aside className="dashboard-sidebar">
