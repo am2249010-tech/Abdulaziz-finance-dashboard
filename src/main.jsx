@@ -100,6 +100,36 @@ function App(){
  async function seedAccounts(){setAccountingBusy(true);const defaults=[['1000','Cash','asset'],['1010','Bank','asset'],['1020','Mobile Money','asset'],['1030','Other Wallet','asset'],['2000','Accounts Payable','liability'],['3000','Owner Equity','equity'],['4000','Income','income'],['4100','Other Income','income'],['5000','Operating Expenses','expense'],['5100','Other Expenses','expense']];const existing=new Set(accounts.map(a=>a.code));const missing=defaults.filter(a=>!existing.has(a[0])).map(([code,name,account_type])=>({user_id:session.user.id,code,name,account_type,currency}));if(missing.length){const {error:e}=await db.from('accounting_accounts').insert(missing);if(e)setError(e.message);else setNotice('Chart of accounts created.')}else setNotice('Chart of accounts already exists.');await loadAccounting();setAccountingBusy(false)}
  async function addAccount(e){e.preventDefault();if(!accountForm.code.trim()||!accountForm.name.trim())return setError('Enter account code and name.');const {error:e2}=await db.from('accounting_accounts').insert({user_id:session.user.id,code:accountForm.code.trim(),name:accountForm.name.trim(),account_type:accountForm.account_type,currency});if(e2)setError(e2.message);else{setAccountForm({code:'',name:'',account_type:'asset'});setNotice('Account added.');loadAccounting()}}
  async function postJournal(e){e.preventDefault();const amount=Number(journalForm.amount);if(!journalForm.description.trim()||!journalForm.debitAccount||!journalForm.creditAccount||!Number.isFinite(amount)||amount<=0)return setError('Complete journal details and enter a valid amount.');if(journalForm.debitAccount===journalForm.creditAccount)return setError('Debit and credit accounts must be different.');setAccountingBusy(true);const lines=[{account_id:journalForm.debitAccount,debit:amount,credit:0,description:journalForm.description.trim()},{account_id:journalForm.creditAccount,debit:0,credit:amount,description:journalForm.description.trim()}];const {error:e2}=await db.rpc('post_journal_entry',{p_entry_date:journalForm.date,p_description:journalForm.description.trim(),p_lines:lines,p_source_type:'manual',p_source_id:null});if(e2)setError(e2.message);else{setNotice('Journal posted. Ledger and balances updated.');setJournalForm({date:today(),description:'',debitAccount:'',creditAccount:'',amount:''});await loadAccounting()}setAccountingBusy(false)}
+ async function postOpeningBalance(e){
+  e.preventDefault();
+  const amount=Number(openingBalanceForm.amount);
+  const account=accounts.find(a=>a.id===openingBalanceForm.accountId);
+  const equity=accounts.find(a=>a.account_type==='equity'&&a.code==='3000')||accounts.find(a=>a.account_type==='equity');
+  if(!account||account.account_type!=='asset'||!Number.isFinite(amount)||amount<=0)return setError('Choose an asset account and enter a valid opening amount.');
+  if(!equity)return setError('Create the Owner Equity account first from the standard chart of accounts.');
+  setAccountingBusy(true);
+  const {data:existing,error:checkError}=await db.from('journal_entries').select('id').eq('user_id',session.user.id).eq('source_type','opening_balance').eq('source_id',account.id).limit(1);
+  if(checkError){setError(checkError.message);setAccountingBusy(false);return}
+  if(existing?.length){setError('An opening balance is already recorded for this account. Use a correcting journal entry instead.');setAccountingBusy(false);return}
+  const lines=[{account_id:account.id,debit:amount,credit:0,description:'Opening balance'},{account_id:equity.id,debit:0,credit:amount,description:'Opening balance equity'}];
+  const {error:postError}=await db.rpc('post_journal_entry',{p_entry_date:openingBalanceForm.date,p_description:'Opening balance · '+account.name,p_lines:lines,p_source_type:'opening_balance',p_source_id:account.id});
+  if(postError)setError(postError.message);
+  else{setNotice('Opening balance posted.');setOpeningBalanceForm({date:today(),accountId:'',amount:''});await loadAccounting()}
+  setAccountingBusy(false);
+ }
+ function exportLedgerCsv(){
+  const cols=['entry_date','entry_number','account_code','account_name','account_type','description','debit','credit','running_balance'];
+  const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const csv=[cols.join(','),...ledgerRows.map(r=>cols.map(k=>esc(r[k])).join(','))].join('\n');
+  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'general-ledger.csv');
+ }
+ function exportTrialBalanceCsv(){
+  const cols=['code','name','account_type','total_debit','total_credit','debit_balance','credit_balance'];
+  const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const csv=[cols.join(','),...trialBalanceRows.map(r=>cols.map(k=>esc(r[k])).join(','))].join('\n');
+  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'trial-balance.csv');
+ }
+ function printAccounting(){window.print()}
  function theme(v){setDark(v);localStorage.setItem('afd_theme',v?'dark':'light')}
  function setCurr(v){setCurrency(v);localStorage.setItem('afd_currency',v)}
  function setLang(v){setLanguage(v);localStorage.setItem('afd_lang',v)}
