@@ -168,8 +168,8 @@ function App(){
   if(!bankName.trim()||!accountName.trim()||!accountNumber.trim()||!ledgerAccountId)return setError('Complete the bank name, account holder, account number and linked ledger account.');
   if(bankAccounts.some(a=>a.ledger_account_id===ledgerAccountId&&a.status==='active'))return setError('This ledger account is already linked to an active bank account. Create a separate ledger account for each bank account.');
   setAccountingBusy(true);
-  const {error:e}=await db.from('bank_accounts').insert({user_id:session.user.id,ledger_account_id:ledgerAccountId,bank_name:bankName.trim(),account_name:accountName.trim(),account_number:accountNumber.trim(),branch:branch.trim()||null,account_kind:accountKind,currency,status:'active'});
-  if(e)setError(e.message);else{setBankAccountForm({bankName:'',accountName:'',accountNumber:'',branch:'',accountKind:'checking',ledgerAccountId:''});setNotice('Bank account registered and linked to its own ledger account.');await loadBank();}
+  const {error:insertError}=await db.from('bank_accounts').insert({user_id:session.user.id,ledger_account_id:ledgerAccountId,bank_name:bankName.trim(),account_name:accountName.trim(),account_number:accountNumber.trim(),branch:branch.trim()||null,account_kind:accountKind,currency,status:'active'});
+  if(insertError)setError(insertError.message);else{setBankAccountForm({bankName:'',accountName:'',accountNumber:'',branch:'',accountKind:'checking',ledgerAccountId:''});setNotice('Bank account registered and linked to its own ledger account.');await loadBank();}
   setAccountingBusy(false);
  }
  async function importBankCsv(e){
