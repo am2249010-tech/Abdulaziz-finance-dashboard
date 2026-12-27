@@ -160,7 +160,119 @@ function App(){
   }catch(err){setError(err?.message||'Could not save the closing balance.')}
   finally{setAccountingBusy(false)}
  }
- async function importBankCsv(e){e.preventDefault();if(!bankFile||!bankAccountId)return setError('Choose a bank account and CSV file.');setAccountingBusy(true);try{const raw=await bankFile.text();const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw new Error('CSV file has no transaction rows.');const parseLine=line=>{const out=[];let cur='',quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'){cur+='"';i++}else if(ch==='"')quoted=!quoted;else if(ch===','&&!quoted){out.push(cur.trim());cur=''}else cur+=ch}out.push(cur.trim());return out};const headers=parseLine(lines[0]).map(x=>x.toLowerCase().replace(/[^a-z0-9]/g,''));const idx=(...names)=>headers.findIndex(h=>names.includes(h));const di=idx('date','transactiondate','valuedate'),des=idx('description','details','narration','transactiondescription'),ref=idx('reference','ref','transactionid'),ai=idx('amount','transactionamount'),debi=idx('debit','withdrawal','moneyout'),ci=idx('credit','deposit','moneyin');if(di<0|| (ai<0&&debi<0&&ci<0))throw new Error('CSV needs Date and Amount, or Date plus Debit/Credit columns.');const parsed=lines.slice(1).map(line=>{const v=parseLine(line);const date=v[di];let amount=ai>=0?Number((v[ai]||'').replace(/[, ]/g,'')):Number((v[ci]||'').replace(/[, ]/g,''))-Number((v[debi]||'').replace(/[, ]/g,''));return {transaction_date:date,description:des>=0?v[des]||null:null,reference:ref>=0?v[ref]||null:null,amount}}).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.transaction_date)&&Number.isFinite(x.amount)&&x.amount!==0);if(!parsed.length)throw new Error('No valid statement rows. Dates must use YYYY-MM-DD.');const {data:imp,error:ie}=await db.from('bank_statement_imports').insert({user_id:session.user.id,account_id:bankAccountId,file_name:bankFile.name,statement_start:parsed.reduce((a,x)=>x.transaction_date<a?x.transaction_date:a,parsed[0].transaction_date),statement_end:parsed.reduce((a,x)=>x.transaction_date>a?x.transaction_date:a,parsed[0].transaction_date),closing_balance:bankClosing===''?null:Number(bankClosing),status:'imported'}).select('id').single();if(ie)throw ie;const payload=parsed.map(x=>({...x,user_id:session.user.id,import_id:imp.id}));const {error:le}=await db.from('bank_statement_lines').insert(payload);if(le)throw le;setNotice(parsed.length+' statement rows imported.');setBankFile(null);await loadBank();await openBankImport(imp.id)}catch(err){setError(err.message||'Could not import CSV.')}setAccountingBusy(false)}
+ async function importBankCsv(e){
+  e.preventDefault();
+  if(!bankFile||!bankAccountId)return setError('Choose a bank account and CSV file.');
+  setAccountingBusy(true);
+  setError('');
+  setNotice('');
+  let createdImportId=null;
+  try{
+   const raw=(await bankFile.text()).replace(/^\uFEFF/,'');
+   const firstLine=raw.split(/\r?\n/).find(line=>line.trim())||'';
+   const delimiters=[',',';','\t','|'];
+   const delimiter=delimiters.map(d=>({d,count:firstLine.split(d).length-1})).sort((a,b)=>b.count-a.count)[0].d;
+   const records=[];
+   let record=[],field='',quoted=false;
+   for(let i=0;i<raw.length;i++){
+    const ch=raw[i];
+    if(ch==='"'&&raw[i+1]==='"'&&quoted){field+='"';i++;}
+    else if(ch==='"'){quoted=!quoted;}
+    else if(ch===delimiter&&!quoted){record.push(field.trim());field='';}
+    else if((ch==='\n'||ch==='\r')&&!quoted){
+     if(ch==='\r'&&raw[i+1]==='\n')i++;
+     record.push(field.trim());field='';
+     if(record.some(v=>String(v).trim()!==''))records.push(record);
+     record=[];
+    }else field+=ch;
+   }
+   record.push(field.trim());
+   if(record.some(v=>String(v).trim()!==''))records.push(record);
+   if(records.length<2)throw new Error('CSV file has no transaction rows.');
+   const headers=records[0].map(v=>String(v||'').replace(/^\uFEFF/,'').toLowerCase().replace(/[^a-z0-9]/g,''));
+   const idx=(...names)=>headers.findIndex(h=>names.includes(h));
+   const di=idx('date','transactiondate','valuedate','postingdate','effectivedate');
+   const des=idx('description','details','narration','transactiondescription','particulars','remarks','transactiondetails');
+   const ref=idx('reference','ref','transactionid','referencenumber','chequenumber');
+   const ai=idx('amount','transactionamount','netamount');
+   const debi=idx('debit','withdrawal','moneyout','withdrawalamount','debitamount','paidout');
+   const ci=idx('credit','deposit','moneyin','depositamount','creditamount','paidin');
+   if(di<0)throw new Error('Date column was not found. Use Date, Transaction Date or Value Date.');
+   if(ai<0&&debi<0&&ci<0)throw new Error('Amount columns were not found. Use Amount or Debit and Credit columns.');
+   const parseDate=value=>{
+    const v=String(value||'').trim();
+    if(!v)return null;
+    let m=v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if(m){
+     const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+     if(d.getFullYear()!==Number(m[1])||d.getMonth()!==Number(m[2])-1||d.getDate()!==Number(m[3]))return null;
+     return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+    }
+    m=v.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if(m){
+     let day=Number(m[1]),month=Number(m[2]);
+     if(day>12&&month<=12){}else if(month>12&&day<=12){const swap=day;day=month;month=swap;}
+     const d=new Date(Number(m[3]),month-1,day);
+     if(d.getFullYear()!==Number(m[3])||d.getMonth()!==month-1||d.getDate()!==day)return null;
+     return m[3]+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+    }
+    const parsedDate=new Date(v);
+    if(Number.isNaN(parsedDate.getTime()))return null;
+    return parsedDate.getFullYear()+'-'+String(parsedDate.getMonth()+1).padStart(2,'0')+'-'+String(parsedDate.getDate()).padStart(2,'0');
+   };
+   const parseMoney=value=>{
+    let v=String(value??'').trim();
+    if(!v)return 0;
+    const negative=/^\s*\(.*\)\s*$/.test(v)||/^\s*-/.test(v);
+    v=v.replace(/[()]/g,'').replace(/[^\d,.\-]/g,'').replace(/-/g,'');
+    if(v.includes('.')&&v.includes(',')&&v.lastIndexOf(',')>v.lastIndexOf('.'))v=v.replace(/\./g,'').replace(',','.');
+    else v=v.replace(/,/g,'');
+    if(!v)return 0;
+    const n=Number(v);
+    if(!Number.isFinite(n))return NaN;
+    return negative?-n:n;
+   };
+   const parsed=[];
+   for(let rowIndex=1;rowIndex<records.length;rowIndex++){
+    const cells=records[rowIndex];
+    if(!cells.some(v=>String(v).trim()!==''))continue;
+    const date=parseDate(cells[di]);
+    const debit=debi>=0?parseMoney(cells[debi]):0;
+    const credit=ci>=0?parseMoney(cells[ci]):0;
+    const rawAmount=ai>=0?parseMoney(cells[ai]):null;
+    if(!date)throw new Error('Invalid or missing date on CSV row '+(rowIndex+1)+'. Use YYYY-MM-DD or DD/MM/YYYY.');
+    if(Number.isNaN(debit)||Number.isNaN(credit)||(ai>=0&&Number.isNaN(rawAmount)))throw new Error('Invalid amount on CSV row '+(rowIndex+1)+'.');
+    if(debit<0||credit<0)throw new Error('Debit and Credit values must be positive on CSV row '+(rowIndex+1)+'.');
+    if(debit>0&&credit>0)throw new Error('A transaction cannot contain both Debit and Credit on CSV row '+(rowIndex+1)+'.');
+    const amount=(debi>=0||ci>=0)?credit-debit:rawAmount;
+    if(!Number.isFinite(amount))throw new Error('Missing transaction amount on CSV row '+(rowIndex+1)+'.');
+    if(amount===0)continue;
+    parsed.push({transaction_date:date,description:des>=0?String(cells[des]||'').trim()||null:null,reference:ref>=0?String(cells[ref]||'').trim()||null:null,amount});
+   }
+   if(!parsed.length)throw new Error('No non-zero transaction rows were found. Check the selected CSV and its Debit/Credit columns.');
+   const dates=parsed.map(x=>x.transaction_date).sort();
+   const closing=bankClosing.trim()===''?null:Number(bankClosing);
+   if(closing!==null&&(!Number.isFinite(closing)||closing<0))throw new Error('Enter a valid non-negative closing balance.');
+   const {data:imp,error:ie}=await db.from('bank_statement_imports').insert({
+    user_id:session.user.id,account_id:bankAccountId,file_name:bankFile.name,
+    statement_start:dates[0],statement_end:dates[dates.length-1],
+    closing_balance:closing,status:'imported'
+   }).select('id').single();
+   if(ie)throw ie;
+   createdImportId=imp.id;
+   const payload=parsed.map(x=>({...x,user_id:session.user.id,import_id:imp.id}));
+   const {error:le}=await db.from('bank_statement_lines').insert(payload);
+   if(le)throw le;
+   setNotice(parsed.length+' bank statement transaction(s) imported successfully. Run Auto Match to compare them with your posted ledger entries.');
+   setBankFile(null);
+   setActiveClosingBalance(closing===null?'':String(closing));
+   await loadBank();
+   await openBankImport(imp.id);
+  }catch(err){
+   if(createdImportId)await db.from('bank_statement_imports').delete().eq('id',createdImportId).eq('user_id',session.user.id);
+   setError(err?.message||'Could not import this bank statement.');
+  }finally{setAccountingBusy(false);}
+ }
  async function reconcileImport(){
   if(!activeImport)return setError('Open a bank statement before reconciling.');
   setAccountingBusy(true);
